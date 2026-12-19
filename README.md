@@ -67,7 +67,7 @@ The website uses a consolidated CSS structure with:
 - **React** with React Router for navigation
 - **Vite** for build tooling
 - **Pure CSS** with organized sections
-- **Google Fonts**: Inter (body) and Plus Jakarta Sans (headings)
+- **Self-hosted fonts**: Inter (body) and Plus Jakarta Sans (headings) served from `public/fonts/`, no outside requests
 
 ## Development
 
@@ -78,9 +78,42 @@ npm run dev
 
 ## Deployment
 
-This site is deployed to GitHub Pages:
+The site is served by GitHub Pages from the `gh-pages` branch at medsensei.co.
+
+Pushing to `main` deploys on its own: `.github/workflows/deploy.yml` installs, builds, runs the checks, and publishes `dist` to `gh-pages` with the CNAME kept. The Actions tab shows each run. It can also be started by hand from the Actions tab (Run workflow).
+
+To deploy from your own computer instead:
+
+```bash
+npm run deploy
+```
+
+`npm run deploy` builds first, writes one HTML page per route plus `sitemap.xml` and structured data (`scripts/static-routes.mjs`), and runs `npm run check`. If the check fails the deploy stops.
+
+## Checks
 
 ```bash
 npm run build
-npm run deploy
+npm run check
 ```
+
+`scripts/check.mjs` confirms that every image referenced in the code exists in `public/`, every internal link has a route, every team and testimonial photo exists, every sign-up link is a Google Form, `robots.txt` does not block the site, and the built output has a page per route.
+
+## Updating content
+
+Everything editable lives in a few files. No React knowledge is needed for most changes.
+
+| What | Where | Notes |
+|------|-------|-------|
+| Team members and roles | `src/data/team.js` (`TEAM`) | Add a photo to `public/team/` as a `.webp` (square, 480px is plenty) and set `img: "/team/name.webp"`. `lead: true` puts a person in the lead row. |
+| Testimonials | `src/data/team.js` (`TESTIMONIALS`) | Name, line under the name, quote, optional photo. |
+| FAQ | `src/pages/FAQ.jsx` | One `{ question, answer }` per entry. |
+| Articles | `src/pages/Resources.jsx` (the list) and `src/pages/Article.jsx` (the content, keyed by slug) | Add to both. Lines starting with `- ` become bullets. Then add the slug and title to `ROUTES` in `scripts/static-routes.mjs` so it gets its own page and sitemap entry. |
+| Sign-up forms | `src/config.js` (`SIGNUP_OPTIONS`) | Google Form `viewform` links. The page embeds them and offers an open-in-new-tab link. |
+| Contact email and legal name | `src/config.js` (`ORG`) | Used in the footer and the error page. |
+| Page titles and descriptions | `scripts/static-routes.mjs` and `TITLES` in `src/App.jsx` | Keep the two in step. |
+| Social share image | `public/og-card.png` (1200x630) | Referenced from `index.html`. |
+| Colors | `src/index.css` variables | See Color Scheme above. |
+
+To make an image small: `sips -Z 480 photo.jpg --out photo.jpg` then `cwebp -q 85 photo.jpg -o public/team/name.webp`.
+

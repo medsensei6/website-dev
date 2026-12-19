@@ -78,6 +78,20 @@ const appSteps = [
   }
 ];
 
+// Bubbles are divs that act as disclosure buttons: give them keyboard access.
+function bubbleProps(isExpanded, onToggle) {
+  return {
+    role: "button",
+    tabIndex: 0,
+    "aria-expanded": isExpanded,
+    onClick: onToggle,
+    onKeyDown: (e) => {
+      if (e.target !== e.currentTarget) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(); }
+    },
+  };
+}
+
 function FlowBubble({ step, isExpanded, onToggle, position }) {
   const handleLinkClick = (e) => {
     e.stopPropagation();
@@ -128,7 +142,7 @@ function FlowBubble({ step, isExpanded, onToggle, position }) {
       >
         <div
           className={`flow-bubble ${isExpanded ? 'expanded' : ''}`}
-          onClick={onToggle}
+          {...bubbleProps(isExpanded, onToggle)}
           style={{
             borderColor: step.color
           }}
@@ -264,7 +278,7 @@ function VerticalFlowStep({ step, isExpanded, onToggle, showArrow }) {
     <div className="vertical-flow-step">
       <div
         className={`vertical-bubble ${isExpanded ? 'expanded' : ''}`}
-        onClick={onToggle}
+        {...bubbleProps(isExpanded, onToggle)}
       >
         <div className="bubble-title">
           {Icon && (
@@ -345,7 +359,7 @@ export default function ProcessFlow() {
   if (isMobile) {
     return (
       <section className="process-flow">
-        <h2>Our Process</h2>
+        <h1>Our Process</h1>
         <p>We personalize guidance to each individual, building pathways for success.</p>
 
         <div className="flow-sections-vertical">
@@ -388,7 +402,7 @@ export default function ProcessFlow() {
   // Desktop: render circular layout
   return (
     <section className="process-flow">
-      <h2>Our Process</h2>
+      <h1>Our Process</h1>
       <p>We personalize guidance to each individual, building pathways for success.</p>
 
       <div className="flow-sections-container">
